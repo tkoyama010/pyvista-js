@@ -7,8 +7,10 @@ information) can be done without writing any Python code.
 
 from __future__ import annotations
 
+import base64
 import logging
 import platform
+import re
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
@@ -903,6 +905,187 @@ def _wait_for_canvas_in_frames(page, timeout: int = 120) -> None:  # noqa: ANN00
     raise TimeoutError(msg)
 
 
+# ---------------------------------------------------------------------------
+# stlite share URLs
+# ---------------------------------------------------------------------------
+
+# The stlite demo app, kept as plain source so it can be edited like any other
+# Python file. The share URL is encoded from this string on demand, so the
+# capture commands and the README links cannot drift from the code they run.
+STLITE_DEMO_APP = '''"""Streamlit app for the pyvista-js stlite demo."""
+
+import streamlit as st
+import streamlit.components.v1 as components
+
+import pyvista_js as pv
+from pyvista_js import examples
+
+color = st.selectbox(
+    "Color",
+    ["gray", "white", "red", "green", "blue", "yellow", "cyan", "magenta"],
+)
+
+opacity = st.slider("Opacity", min_value=0.0, max_value=1.0, value=0.8, step=0.1)
+
+plotter = pv.Plotter()
+
+mesh = examples.download_bunny()
+
+plotter.add_mesh(mesh, color=color, opacity=opacity)
+
+html = plotter.generate_standalone_html()
+components.html(html, height=600)
+'''
+
+# Requirements the demo installs inside stlite.
+STLITE_DEMO_REQUIREMENTS = ("pyvista-js",)
+
+STLITE_SHARE_BASE_URL = "https://share.stlite.net/#!"
+_STLITE_DEMO_ENTRYPOINT = "app.py"
+
+# A stlite share URL is the base64url of a protobuf ``AppData`` message, see
+# https://github.com/whitphx/stlite/blob/main/packages/sharing-common/src/proto/models.proto
+# stlite writes the ``=`` base64 padding as ``,`` in the URL hash, so the
+# payload is translated to that alphabet before it is appended to the base URL.
+#
+# The pattern below keeps each link's host, so a link to the stlite editor
+# stays a link to the editor when its payload is rewritten.
+_STLITE_URL_PATTERN = re.compile(r"(https://[\w.]*stlite\.net/#!)[A-Za-z0-9_,=\-]+")
+
+
+def _varint(value: int) -> bytes:
+    """Encode *value* as a protobuf base-128 varint.
+
+    Parameters
+    ----------
+    value : int
+        Non-negative integer to encode.
+
+    Returns
+    -------
+    bytes
+        The varint bytes.
+
+    """
+    encoded = bytearray()
+    while True:
+        byte = value & 0x7F
+        value >>= 7
+        if value:
+            encoded.append(byte | 0x80)
+        else:
+            encoded.append(byte)
+            return bytes(encoded)
+
+
+def _bytes_field(number: int, payload: bytes) -> bytes:
+    """Encode *payload* as the length-delimited protobuf field *number*.
+
+    Parameters
+    ----------
+    number : int
+        Protobuf field number.
+    payload : bytes
+        Field value.
+
+    Returns
+    -------
+    bytes
+        The encoded field.
+
+    """
+    return _varint(number << 3 | 2) + _varint(len(payload)) + payload
+
+
+def _stlite_share_payload(source: str = STLITE_DEMO_APP) -> str:
+    """Encode *source* as the base64url payload of a stlite share URL.
+
+    Parameters
+    ----------
+    source : str
+        Python source of the Streamlit app. Default: ``STLITE_DEMO_APP``.
+
+    Returns
+    -------
+    str
+        The payload that follows the ``#!`` of a share URL.
+
+    Notes
+    -----
+    The payload is the protobuf ``AppData`` message defined in
+    ``packages/sharing-common/src/proto/models.proto`` of the stlite repository::
+
+        message AppData {
+          string entrypoint = 1;
+          map<string, File> files = 2;
+          repeated string requirements = 3;
+        }
+        message File { oneof content { string text = 1; bytes data = 2; } }
+
+    """
+    # ``files`` is a protobuf map, so each entry is a message holding the
+    # key in field 1 and the ``File`` value in field 2.
+    entrypoint = _STLITE_DEMO_ENTRYPOINT.encode()
+    file_entry = _bytes_field(1, entrypoint) + _bytes_field(2, _bytes_field(1, source.encode()))
+    app_data = (
+        _bytes_field(1, entrypoint)
+        + _bytes_field(2, file_entry)
+        + b"".join(
+            _bytes_field(3, requirement.encode()) for requirement in STLITE_DEMO_REQUIREMENTS
+        )
+    )
+    base64url = base64.b64encode(app_data).decode().replace("+", "-").replace("/", "_")
+    return base64url.replace("=", ",")
+
+
+def _stlite_share_url(source: str = STLITE_DEMO_APP) -> str:
+    """Build the stlite share URL that runs *source* as ``app.py``.
+
+    Parameters
+    ----------
+    source : str
+        Python source of the Streamlit app. Default: ``STLITE_DEMO_APP``.
+
+    Returns
+    -------
+    str
+        The share URL with the app encoded in its hash.
+
+    """
+    return STLITE_SHARE_BASE_URL + _stlite_share_payload(source)
+
+
+def _rewrite_readme_stlite_urls(readme: Path) -> bool:
+    """Rewrite every stlite share URL in *readme* with the current demo app.
+
+    Parameters
+    ----------
+    readme : Path
+        Markdown file to update.
+
+    Returns
+    -------
+    bool
+        True when the file was rewritten, False when it was already current.
+
+    Raises
+    ------
+    ValueError
+        If *readme* contains no stlite share URL.
+
+    """
+    text = readme.read_text(encoding="utf-8")
+    payload = _stlite_share_payload()
+    updated, count = _STLITE_URL_PATTERN.subn(lambda match: match.group(1) + payload, text)
+    if count == 0:
+        msg = f"No stlite share URL found in {readme}"
+        raise ValueError(msg)
+    if updated == text:
+        return False
+    readme.write_text(updated, encoding="utf-8")
+    return True
+
+
 def _capture_stlite_screenshots(output_dir: Path, demo_url: str, *, rotate: bool = True) -> Path:
     """Capture screenshots from the stlite demo using Playwright.
 
@@ -1007,13 +1190,13 @@ def capture_stlite_preview(
         ),
     ] = Path("assets/stlite-preview.gif"),
     url: Annotated[
-        str,
+        str | None,
         typer.Option(
             "--url",
-            help="URL of the stlite demo.",
+            help="URL of the stlite demo. Default: the bundled pyvista-js demo app.",
             metavar="URL",
         ),
-    ] = "https://share.stlite.net/#!CgZhcHAucHkS0QQKBmFwcC5weRLGBArDBCIiIlN0cmVhbWxpdCBhcHAgZm9yIHRoZSBweXZpc3RhLWpzIHN0bGl0ZSBkZW1vLiIiIgoKaW1wb3J0IHN0cmVhbWxpdCBhcyBzdAppbXBvcnQgc3RyZWFtbGl0LmNvbXBvbmVudHMudjEgYXMgY29tcG9uZW50cwoKaW1wb3J0IHB5dmlzdGFfanMgYXMgcHYKZnJvbSBweXZpc3RhX2pzIGltcG9ydCBleGFtcGxlcwoKY29sb3IgPSBzdC5zZWxlY3Rib3goCiAgICAiQ29sb3IiLAogICAgWyJncmF5IiwgIndoaXRlIiwgInJlZCIsICJncmVlbiIsICJibHVlIiwgInllbGxvdyIsICJjeWFuIiwgIm1hZ2VudGEiXSwKKQoKb3BhY2l0eSA9IHN0LnNsaWRlcigiT3BhY2l0eSIsIG1pbl92YWx1ZT0wLjAsIG1heF92YWx1ZT0xLjAsIHZhbHVlPTAuOCwgc3RlcD0wLjEpCgpwbG90dGVyID0gcHYuUGxvdHRlcigpCgptZXNoID0gZXhhbXBsZXMuZG93bmxvYWRfYnVubnkoKQoKcGxvdHRlci5hZGRfbWVzaChtZXNoLCBjb2xvcj1jb2xvciwgb3BhY2l0eT1vcGFjaXR5KQoKaHRtbCA9IHBsb3R0ZXIuZ2VuZXJhdGVfc3RhbmRhbG9uZV9odG1sKCkgICMgbm9xYTogU0xGMDAxCmNvbXBvbmVudHMuaHRtbChodG1sLCBoZWlnaHQ9NjAwKRoKcHl2aXN0YS1qcw,=",
+    ] = None,
     fps: Annotated[
         int,
         typer.Option(
@@ -1037,6 +1220,8 @@ def capture_stlite_preview(
     """
     import tempfile  # noqa: PLC0415
 
+    if url is None:
+        url = _stlite_share_url()
     if rotate is None:
         rotate = True
 
@@ -1056,6 +1241,29 @@ def capture_stlite_preview(
             sys.exit(1)
 
     logger.info("stlite preview GIF saved to: %s", output_path)
+
+
+@app.command(name="update-readme-stlite-url")
+def update_readme_stlite_url(
+    readme: Annotated[
+        Path,
+        typer.Option(
+            "--readme",
+            help="Markdown file to update. Default: README.md.",
+            metavar="PATH",
+        ),
+    ] = Path("README.md"),
+) -> None:
+    """Rewrite the stlite demo links in a README with the current demo app URL.
+
+    The demo app source lives in ``pyvista_js._cli.STLITE_DEMO_APP``. Run this
+    command after editing it so the README links keep pointing at the same app
+    the capture commands run.
+    """
+    if _rewrite_readme_stlite_urls(readme):
+        logger.info("Updated the stlite links in %s", readme)
+    else:
+        logger.info("The stlite links in %s are already up to date", readme)
 
 
 @app.command(name="capture-api-example")
