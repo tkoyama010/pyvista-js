@@ -1,7 +1,10 @@
 """Tests for the pyvista-js CLI."""
 
+import base64
+import inspect
 import logging
 import pickle
+import re
 import warnings
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -625,6 +628,27 @@ def test_plot_without_screenshot_still_shows() -> None:
         # Verify show was called and screenshot was NOT called
         mock_show.assert_called_once()
         mock_screenshot.assert_not_called()
+
+
+def _decode_stlite_payload(url: str) -> bytes:
+    """Decode the base64-encoded app.py payload embedded in a stlite URL."""
+    payload = url.split("#!", maxsplit=1)[1].rstrip(",=")
+    return base64.b64decode(payload + "=" * (-len(payload) % 4))
+
+
+def test_readme_stlite_payloads_match_cli_default() -> None:
+    """README stlite links embed the CLI default payload and use the public API."""
+    readme = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
+    readme_urls = re.findall(r"https://[\w.-]*stlite\.net/#![A-Za-z0-9_=,%-]+", readme)
+    assert readme_urls
+
+    cli_url = inspect.signature(capture_stlite_preview).parameters["url"].default
+    app_source = _decode_stlite_payload(cli_url)
+    assert b"generate_standalone_html()" in app_source
+    assert b"_generate_standalone_html" not in app_source
+
+    for url in readme_urls:
+        assert _decode_stlite_payload(url) == app_source
 
 
 def test_capture_stlite_preview_with_rotate(tmp_path) -> None:
