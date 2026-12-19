@@ -1,7 +1,9 @@
 """Tests for the pyvista-js CLI."""
 
+import base64
 import logging
 import pickle
+import re
 import warnings
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -17,10 +19,13 @@ from pyvista_js._capture import (
     _on_response,
 )
 from pyvista_js._cli import (
+    STLITE_DEMO_APP,
+    STLITE_DEMO_REQUIREMENTS,
     _apply_camera_movement,
     _capture_stlite_screenshots,
     _find_canvas_in_frames,
     _rotate_canvas_with_mouse,
+    _stlite_share_url,
     _wait_for_canvas_in_frames,
     capture_preview,
     capture_stlite_preview,
@@ -768,6 +773,100 @@ def test_capture_stlite_preview_rotate_default(tmp_path) -> None:
         capture_stlite_preview(output=tmp_path / "out.gif", url="http://example.com")
 
         assert mock_capture.call_args.kwargs["rotate"] is True
+
+
+def _read_varint(data: bytes, index: int) -> tuple[int, int]:
+    """Read the protobuf varint at *index* and return it with the next index."""
+    value = shift = 0
+    while True:
+        byte = data[index]
+        index += 1
+        value |= (byte & 0x7F) << shift
+        if not byte & 0x80:
+            return value, index
+        shift += 7
+
+
+def _read_bytes_fields(data: bytes) -> dict[int, list[bytes]]:
+    """Read a protobuf message whose fields are all length-delimited."""
+    fields: dict[int, list[bytes]] = {}
+    index = 0
+    while index < len(data):
+        tag, index = _read_varint(data, index)
+        assert tag & 0b111 == 2
+        length, index = _read_varint(data, index)
+        fields.setdefault(tag >> 3, []).append(data[index : index + length])
+        index += length
+    return fields
+
+
+def _decode_stlite_share_url(url: str) -> tuple[str, str, list[str]]:
+    """Decode a stlite share URL into entrypoint, app source, and requirements."""
+    payload = url.split("#!", maxsplit=1)[1]
+    raw = base64.b64decode(payload.replace(",", "=").replace("-", "+").replace("_", "/"))
+    app_data = _read_bytes_fields(raw)
+    file_entry = _read_bytes_fields(app_data[2][0])
+    source = _read_bytes_fields(file_entry[2][0])[1][0].decode()
+    return app_data[1][0].decode(), source, [requirement.decode() for requirement in app_data[3]]
+
+
+def test_stlite_share_url_embeds_demo_app() -> None:
+    """The generated stlite URL runs the demo app through the public API."""
+    entrypoint, source, requirements = _decode_stlite_share_url(_stlite_share_url())
+
+    assert entrypoint == "app.py"
+    assert source == STLITE_DEMO_APP
+    assert "generate_standalone_html()" in source
+    assert "_generate_standalone_html" not in source
+    assert requirements == list(STLITE_DEMO_REQUIREMENTS)
+
+
+def test_readme_stlite_links_embed_demo_app() -> None:
+    """Every stlite link in the README embeds the current demo app."""
+    readme = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
+    urls = re.findall(r"https://[\w.]*stlite\.net/#![A-Za-z0-9_,=\-]+", readme)
+
+    assert len(urls) == 2
+    for url in urls:
+        assert _decode_stlite_share_url(url)[1] == STLITE_DEMO_APP
+
+
+def test_update_readme_stlite_url_rewrites_stale_link(tmp_path) -> None:
+    """``update-readme-stlite-url`` refreshes a stale link and keeps its host."""
+    readme = tmp_path / "README.md"
+    readme.write_text("[try it](https://edit.share.stlite.net/#!stale)\n", encoding="utf-8")
+
+    cli_main(["update-readme-stlite-url", "--readme", str(readme)])
+    updated = readme.read_text(encoding="utf-8")
+    cli_main(["update-readme-stlite-url", "--readme", str(readme)])
+
+    assert readme.read_text(encoding="utf-8") == updated
+    url = re.search(r"https://\S+", updated).group(0)
+    assert url.startswith("https://edit.share.stlite.net/#!")
+    assert _decode_stlite_share_url(url)[1] == STLITE_DEMO_APP
+
+
+def test_update_readme_stlite_url_without_link_raises(tmp_path) -> None:
+    """``update-readme-stlite-url`` reports a README without stlite links."""
+    readme = tmp_path / "README.md"
+    readme.write_text("# Nothing to update\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="No stlite share URL"):
+        cli_main(["update-readme-stlite-url", "--readme", str(readme)])
+
+
+def test_capture_stlite_preview_uses_demo_app_url(tmp_path) -> None:
+    """``capture-stlite-preview`` defaults to the bundled demo app URL."""
+    with (
+        patch("pyvista_js._cli._capture_stlite_screenshots") as mock_capture,
+        patch("pyvista_js._cli._create_gif", return_value=True),
+    ):
+        mock_capture.return_value = tmp_path
+        (tmp_path / "screenshot_01.png").write_bytes(b"fake")
+
+        capture_stlite_preview(output=tmp_path / "out.gif")
+
+        assert mock_capture.call_args.args[1] == _stlite_share_url()
 
 
 def _make_plotter_with_camera():
