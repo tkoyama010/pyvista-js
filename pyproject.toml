@@ -4,7 +4,7 @@ requires = [ "hatch-build-scripts", "hatchling" ]
 
 [project]
 name = "pyvista-js"
-version = "0.21.2"
+version = "0.22.0"
 description = "PyVista-like API for vtk.js"
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -137,7 +137,7 @@ test = [
 [tool.hatch]
 build.artifacts = [ "src/pyvista_js/templates/renderer.js" ]
 build.hooks.build-scripts.scripts = [
-  { commands = [ "npm ci", "npm run build" ], artifacts = [ "src/pyvista_js/templates/renderer.js" ] }
+  { commands = [ "npm ci", "npm run build" ], artifacts = [ "src/pyvista_js/templates/renderer.js" ] },
 ]
 build.targets.wheel.packages = [ "src/pyvista_js" ]
 
@@ -145,7 +145,7 @@ build.targets.wheel.packages = [ "src/pyvista_js" ]
 constraint-dependencies = [
   "filelock>=4.2.1",
   "gitpython>=3.1.52",
-  "mistune>=3.3.0",
+  "mistune>=3.3.4",
   "pillow>=12.3.0",
   "soupsieve>=2.8.4",
   "virtualenv>=21.14.13",

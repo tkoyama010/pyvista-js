@@ -41,7 +41,7 @@ jobs:
           persist-credentials: false
 
       - name: Run Pi agent
-        uses: shaftoe/pi-coding-agent-action@381f578da466b8d2ef48f0fdb8a940f276fe4c3c  # v2.30.1
+        uses: shaftoe/pi-coding-agent-action@63671c46f45edadc66938a67fa13c590773f803f  # v2.31.0
         env:
           TX_TOKEN: ${{ secrets.TX_TOKEN }}
         with:
