@@ -20,4 +20,5 @@ worked example.
 0001-add-three-js-rendering-option
 0002-use-pi-coding-agent-github-actions
 0003-remove-the-direct-dom-path
+0004-use-structurizr-dsl-for-architecture-diagrams
 ```
