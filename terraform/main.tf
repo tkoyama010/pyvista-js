@@ -106,10 +106,6 @@ resource "github_repository_ruleset" "main" {
       do_not_enforce_on_create             = false
 
       required_check {
-        context        = "test (macos-latest, 3.12)"
-        integration_id = 15368
-      }
-      required_check {
         context        = "test (macos-latest, 3.13)"
         integration_id = 15368
       }
@@ -118,19 +114,11 @@ resource "github_repository_ruleset" "main" {
         integration_id = 15368
       }
       required_check {
-        context        = "test (ubuntu-latest, 3.12)"
-        integration_id = 15368
-      }
-      required_check {
         context        = "test (ubuntu-latest, 3.13)"
         integration_id = 15368
       }
       required_check {
         context        = "test (ubuntu-latest, 3.14)"
-        integration_id = 15368
-      }
-      required_check {
-        context        = "test (windows-latest, 3.12)"
         integration_id = 15368
       }
       required_check {
