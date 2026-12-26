@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository. Keep changes small
 
 ## Commands
 
-Run everything with `uv` (Python 3.12+ required; the project supports 3.12, 3.13, and 3.14):
+Run everything with `uv` (Python 3.13+ required; the project supports 3.13 and 3.14):
 
 ```bash
 # Run the test suite (includes doctests in src/, excludes browser tests)
@@ -13,7 +13,7 @@ uv run pytest -m "not playwright"
 # Run a single test file
 uv run pytest tests/test_mesh.py
 
-# Run the full matrix (py312, py313, py314, lint) — this is what CI runs
+# Run the full matrix (py313, py314, lint) — this is what CI runs
 uv run tox
 
 # Lint and type-check Python (same as tox -e lint)
