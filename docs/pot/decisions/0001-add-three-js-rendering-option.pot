@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pyvista-js \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-27 03:11+0000\n"
+"POT-Creation-Date: 2026-12-27 03:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -52,91 +52,92 @@ msgstr ""
 msgid "**Mesh structure simplicity**: three.js models surface geometry with a small set of primitive object types such as `Mesh`, `Points`, `Line`, `LineSegments`, and `Sprite`, which matches the current bridge over `VtkPolyData`: a generic `vtkActor` plus `vtkMapper` pair, with `vtkSphereMapper` as the only special case in `ts/renderer.ts`. The advantage is limited to PolyData-style geometry, so the criterion is weighed per vtk.js dataset type in the table below. The current pyvista-js mesh model stays within that style: `PolyData` is rendered directly and `UnstructuredGrid` is converted to polygon data before rendering. The fewer-concepts benefit therefore holds for the data pyvista-js renders today, but the per-dataset-type translation cost must be reweighed when dataset support grows."
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:23
 msgid "vtk.js dataset type"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:23
 msgid "vtk.js support"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:23
 msgid "three.js counterpart"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:23
 msgid "Impact on the decision"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:25
 msgid "`PolyData`"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:25
 msgid "Class with dedicated mapper"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:25
 msgid "Direct match with `Mesh`, `Points`, `Line`, and `LineSegments`"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:25
 msgid "Fewer concepts to bridge; favors three.js"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:26
 msgid "`ImageData` and volumes"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:26
 msgid "First-class classes with `VolumeMapper`"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:26
 msgid "None; texture- or shader-based translation"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:26
 msgid "Translation cost must be reweighed when support is added"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:27
 msgid "`Molecule`"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:27
 msgid "Class used by the PDB reader"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:27
 msgid "None; built from primitives"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:27
+#: ../decisions/0001-add-three-js-rendering-option.md:28
 msgid "Additional translation work"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:28
 msgid "`MultiBlock` and `Table`"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:28
 msgid "Composite JSON structures with readers"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:28
 msgid "None"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:29
 msgid "`StructuredGrid` and `RectilinearGrid`"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:29
 msgid "Not implemented"
 msgstr ""
 
-#: ../decisions/0001-add-three-js-rendering-option.md:0
+#: ../decisions/0001-add-three-js-rendering-option.md:29
 msgid "No differentiator between the backends"
 msgstr ""
 
