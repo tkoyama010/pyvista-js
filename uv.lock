@@ -4,8 +4,7 @@ requires-python = ">=3.13, <3.16"
 resolution-markers = [
     "python_full_version >= '3.15'",
     "python_full_version == '3.14.*'",
-    "python_full_version == '3.13.*'",
-    "python_full_version < '3.13'",
+    "python_full_version < '3.14'",
 ]
 
 [manifest]
@@ -800,10 +799,10 @@ name = "jupytext"
 version = "1.19.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "markdown-it-py", version = "4.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version != '3.13.*'" },
-    { name = "markdown-it-py", version = "4.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.13.*'" },
-    { name = "mdit-py-plugins", version = "0.5.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version != '3.13.*'" },
-    { name = "mdit-py-plugins", version = "0.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.13.*'" },
+    { name = "markdown-it-py", version = "4.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "markdown-it-py", version = "4.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
+    { name = "mdit-py-plugins", version = "0.5.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "mdit-py-plugins", version = "0.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
     { name = "nbformat" },
     { name = "packaging" },
     { name = "pyyaml" },
@@ -927,7 +926,6 @@ source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.15'",
     "python_full_version == '3.14.*'",
-    "python_full_version < '3.13'",
 ]
 dependencies = [
     { name = "mdurl" },
@@ -942,7 +940,7 @@ name = "markdown-it-py"
 version = "4.4.0"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version == '3.13.*'",
+    "python_full_version < '3.14'",
 ]
 dependencies = [
     { name = "mdurl" },
@@ -1011,7 +1009,6 @@ source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.15'",
     "python_full_version == '3.14.*'",
-    "python_full_version < '3.13'",
 ]
 dependencies = [
     { name = "markdown-it-py", version = "4.0.0", source = { registry = "https://pypi.org/simple" } },
@@ -1026,7 +1023,7 @@ name = "mdit-py-plugins"
 version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version == '3.13.*'",
+    "python_full_version < '3.14'",
 ]
 dependencies = [
     { name = "markdown-it-py", version = "4.4.0", source = { registry = "https://pypi.org/simple" } },
@@ -1856,7 +1853,7 @@ wheels = [
 
 [[package]]
 name = "pyvista-js"
-version = "0.22.0"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "jinja2" },
@@ -1874,16 +1871,16 @@ dev = [
     { name = "tox" },
 ]
 docs = [
-    { name = "atsphinx-stlite", marker = "python_full_version == '3.13.*'" },
-    { name = "jupyterlite-pyodide-kernel", marker = "python_full_version == '3.13.*'" },
-    { name = "jupyterlite-sphinx", marker = "python_full_version == '3.13.*'" },
+    { name = "atsphinx-stlite", marker = "python_full_version < '3.14'" },
+    { name = "jupyterlite-pyodide-kernel", marker = "python_full_version < '3.14'" },
+    { name = "jupyterlite-sphinx", marker = "python_full_version < '3.14'" },
     { name = "jupytext" },
-    { name = "myst-parser", marker = "python_full_version == '3.13.*'" },
-    { name = "sphinx", marker = "python_full_version == '3.13.*'" },
-    { name = "sphinx-book-theme", marker = "python_full_version == '3.13.*'" },
-    { name = "sphinx-design", marker = "python_full_version == '3.13.*'" },
-    { name = "sphinx-intl", marker = "python_full_version == '3.13.*'" },
-    { name = "sphinxcontrib-typer", marker = "python_full_version >= '3.13'" },
+    { name = "myst-parser", marker = "python_full_version < '3.14'" },
+    { name = "sphinx", marker = "python_full_version < '3.14'" },
+    { name = "sphinx-book-theme", marker = "python_full_version < '3.14'" },
+    { name = "sphinx-design", marker = "python_full_version < '3.14'" },
+    { name = "sphinx-intl", marker = "python_full_version < '3.14'" },
+    { name = "sphinxcontrib-typer" },
 ]
 fast = [
     { name = "orjson" },
@@ -2129,8 +2126,8 @@ name = "rich"
 version = "14.3.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "markdown-it-py", version = "4.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version != '3.13.*'" },
-    { name = "markdown-it-py", version = "4.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.13.*'" },
+    { name = "markdown-it-py", version = "4.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.14'" },
+    { name = "markdown-it-py", version = "4.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.14'" },
     { name = "pygments" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/b3/c6/f3b320c27991c46f43ee9d856302c70dc2d0fb2dba4842ff739d5f46b393/rich-14.3.3.tar.gz", hash = "sha256:b8daa0b9e4eef54dd8cf7c86c03713f53241884e814f4e2f5fb342fe520f639b", size = 230582, upload-time = "2026-02-19T17:23:12.474Z" }
