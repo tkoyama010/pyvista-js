@@ -29,7 +29,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/pyvista-js.svg)](https://pypi.org/project/pyvista-js/)
 [![Conda](https://img.shields.io/conda/vn/conda-forge/pyvista-js.svg)](https://anaconda.org/conda-forge/pyvista-js)
-[![Python](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![Python](https://img.shields.io/badge/python-3.13+-blue.svg)](https://www.python.org/downloads/)
 
 ```bash
 pip install pyvista-js
