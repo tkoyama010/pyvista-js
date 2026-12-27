@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.0.0](https://github.com/tkoyama010/pyvista-js/compare/pyvista-js-v0.22.0...pyvista-js-v1.0.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* drop Python 3.12 support ([#857](https://github.com/tkoyama010/pyvista-js/issues/857))
+
+### Features
+
+* drop Python 3.12 support ([#857](https://github.com/tkoyama010/pyvista-js/issues/857)) ([6e2b02f](https://github.com/tkoyama010/pyvista-js/commit/6e2b02fc95d89fd0a869d6845dc76eea097e7f0e))
+
+
+### Bug Fixes
+
+* **deps:** bump docutils to 0.23.2 for GHSA-c3cf-rq9c-2hg9 and GHSA-v94f-35v7-v735 ([#856](https://github.com/tkoyama010/pyvista-js/issues/856)) ([07996f5](https://github.com/tkoyama010/pyvista-js/commit/07996f57abb73d08c6f82b00fd673cd523896878))
+
+
+### Continuous Integration
+
+* drop Python 3.12 required status checks ([#858](https://github.com/tkoyama010/pyvista-js/issues/858)) ([572925e](https://github.com/tkoyama010/pyvista-js/commit/572925e6841f73a1f4101c5e200c1b2998b7a11e))
+
 ## [0.22.0](https://github.com/tkoyama010/pyvista-js/compare/pyvista-js-v0.21.2...pyvista-js-v0.22.0) (2026-11-26)
 
 ### Features
