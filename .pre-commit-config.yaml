@@ -57,7 +57,7 @@ repos:
 
 
   - repo: https://github.com/djlint/djLint
-    rev: v1.54.9
+    rev: v1.54.22
     hooks:
       - id: djlint-reformat-jinja
         files: src/pyvista_js/templates/.*\.html$
@@ -107,7 +107,7 @@ repos:
       - id: codespell
 
   - repo: https://github.com/tkoyama010/standard-readme-pre-commit
-    rev: edcf5d5d60ddb7ad3edb0fbc6c2164fa35e9a8ee
+    rev: df5fffaacd0cb90630c8d2055d17cbbbf635d63c
     hooks:
       - id: standard-readme
 
