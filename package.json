@@ -12,8 +12,8 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "esbuild": "^0.28",
-    "typebox": "^1.4.9",
-    "typescript": "^7.0"
+    "typebox": "^1.4.11",
+    "typescript": "^7.1"
   },
   "allowScripts": {
     "@biomejs/biome@2.5.9": true
