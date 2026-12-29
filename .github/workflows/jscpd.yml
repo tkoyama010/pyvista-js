@@ -19,7 +19,7 @@ jobs:
 
       # Fails when the PR introduces clones absent from the PR base branch,
       # so pre-existing duplication (currently ~8.7% overall) is tolerated.
-      - uses: kucherenko/jscpd@b82d84186389590fed0813d005391f3b8147dcfa  # v5.4.3
+      - uses: kucherenko/jscpd@e4d519b77fd3eac54a0167cf908c0afa317b85d7  # v5.4.4
         with:
           baseline-from-ref: origin/${{ github.base_ref }}
           fail-on-new-clones: 'true'
